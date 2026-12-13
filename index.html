@@ -39,20 +39,52 @@
             overflow-x: hidden;
         }
 
-        /* 远山与落日背景 */
-        .scenery {
+        /* ===== 背景画作 ===== */
+        .scenery,
+        .birds,
+        .bamboo {
             position: fixed;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .scenery {
             left: 0;
             right: 0;
             bottom: 0;
             height: 42vh;
-            pointer-events: none;
-            z-index: 0;
         }
-        .scenery svg {
+        .scenery svg,
+        .birds svg,
+        .bamboo svg,
+        .plum svg {
             width: 100%;
             height: 100%;
             display: block;
+        }
+        .birds {
+            top: 8%;
+            right: 8%;
+            width: 150px;
+            height: 90px;
+            opacity: 0.55;
+        }
+        .bamboo {
+            right: -10px;
+            bottom: 4%;
+            width: 170px;
+            height: 260px;
+            opacity: 0.32;
+        }
+        .plum {
+            position: absolute;
+            top: -24px;
+            left: -30px;
+            width: 190px;
+            height: 170px;
+            z-index: 2;
+            opacity: 0.6;
+            pointer-events: none;
+            animation: branchIn 1.2s ease 0.9s both;
         }
         .sun {
             position: fixed;
@@ -66,39 +98,95 @@
             z-index: 0;
         }
 
-        /* ===== 宣纸卷面 ===== */
-        .container {
+        /* ===== 画卷舞台 ===== */
+        .scroll-stage {
             position: relative;
             z-index: 1;
-            max-width: 720px;
             width: 100%;
+            max-width: 720px;
+            filter: drop-shadow(0 18px 40px rgba(60, 42, 20, 0.18));
+        }
+
+        /* 卷轴杆：从中央向两端展开 */
+        .roller {
+            position: absolute;
+            top: -12px;
+            bottom: -12px;
+            width: 18px;
+            z-index: 4;
+            border-radius: 9px;
+            background: linear-gradient(90deg, #5d3f28 0%, #a9784b 32%, #d1a273 50%, #9a6b42 70%, #553a25 100%);
+            box-shadow: 0 6px 18px rgba(50, 30, 15, 0.3), inset 0 0 0 1px rgba(255, 240, 210, 0.18);
+        }
+        .roller::before,
+        .roller::after {
+            content: '';
+            position: absolute;
+            left: -3px;
+            right: -3px;
+            height: 12px;
+            background: linear-gradient(90deg, #4a3220, #8a623c, #4a3220);
+            border-radius: 4px;
+        }
+        .roller::before { top: -6px; }
+        .roller::after { bottom: -6px; }
+        .roller-left {
+            animation: rollLeft 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+        }
+        .roller-right {
+            animation: rollRight 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) both;
+        }
+        @keyframes rollLeft {
+            from { left: 50%; transform: translateX(-50%); }
+            to { left: -9px; transform: translateX(0); }
+        }
+        @keyframes rollRight {
+            from { right: 50%; transform: translateX(50%); }
+            to { right: -9px; transform: translateX(0); }
+        }
+
+        /* 画卷展开：从中间向两侧揭示 */
+        .container {
+            position: relative;
             padding: 48px 46px 40px;
             text-align: center;
+            border-radius: 22px;
             background: linear-gradient(160deg, rgba(255, 252, 242, 0.97), rgba(245, 235, 213, 0.95));
             border: 1px solid var(--line);
-            outline: 1px solid var(--line);
-            outline-offset: -11px;
-            box-shadow: 0 18px 50px rgba(60, 42, 20, 0.16), inset 0 0 0 5px rgba(255, 255, 255, 0.35);
+            box-shadow: inset 0 0 0 6px rgba(255, 255, 255, 0.4), inset 0 0 30px rgba(120, 90, 55, 0.06);
+            clip-path: inset(0 50% 0 50%);
+            animation: unroll 1.4s cubic-bezier(0.25, 0.8, 0.25, 1) forwards;
         }
-        .container::before,
+        @keyframes unroll {
+            from { clip-path: inset(0 50% 0 50%); }
+            to { clip-path: inset(0 0 0 0); }
+        }
         .container::after {
             content: '';
             position: absolute;
-            width: 26px;
-            height: 26px;
-            border: 2px solid var(--cinnabar);
-            opacity: 0.75;
+            inset: 12px;
+            border: 1px solid rgba(108, 84, 53, 0.18);
+            border-radius: 14px;
+            pointer-events: none;
         }
-        .container::before {
-            top: -7px;
-            left: -7px;
-            border-width: 2px 0 0 2px;
+
+        /* 内容依次浮现 */
+        .reveal {
+            opacity: 0;
+            animation: rise 0.8s ease both;
         }
-        .container::after {
-            bottom: -7px;
-            right: -7px;
-            border-width: 0 2px 2px 0;
+        @keyframes rise {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
         }
+        .kicker.reveal { animation-delay: 0.45s; }
+        h1.reveal { animation-delay: 0.6s; }
+        .subtitle.reveal { animation-delay: 0.75s; }
+        .divider.reveal { animation-delay: 0.9s; }
+        .card-grid.reveal { animation-delay: 1.05s; }
+        .scroll-section.reveal { animation-delay: 1.2s; }
+        .placeholder-items.reveal { animation-delay: 1.35s; }
+        .extra-text.reveal { animation-delay: 1.5s; }
 
         .kicker {
             font-size: 0.82rem;
@@ -108,20 +196,22 @@
             margin-bottom: 14px;
         }
 
+        /* 毛笔字标题 */
         h1 {
             font-family: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", serif;
-            font-size: 3.2rem;
+            font-size: 3.3rem;
             font-weight: 600;
             letter-spacing: 0.26em;
             text-indent: 0.26em;
             line-height: 1.3;
             color: var(--ink);
+            text-shadow: 0 0 1px rgba(44, 42, 38, 0.45), 1px 1px 0 rgba(44, 42, 38, 0.12);
         }
         .seal {
             display: inline-grid;
             place-content: center;
-            width: 38px;
-            height: 38px;
+            width: 40px;
+            height: 40px;
             margin-left: 10px;
             vertical-align: middle;
             background: var(--cinnabar);
@@ -131,9 +221,10 @@
             line-height: 1.05;
             letter-spacing: 0;
             text-indent: 0;
-            border-radius: 3px;
+            border-radius: 9px;
             transform: rotate(4deg);
             box-shadow: 0 2px 8px rgba(163, 53, 44, 0.25);
+            text-shadow: none;
         }
 
         .subtitle {
@@ -144,27 +235,14 @@
             letter-spacing: 0.12em;
         }
 
+        /* 毛笔笔触分隔 */
         .divider {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            max-width: 300px;
-            margin: 22px auto 28px;
-            color: var(--gold);
-        }
-        .divider::before,
-        .divider::after {
-            content: '';
-            flex: 1;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--line), transparent);
-        }
-        .divider span {
-            font-size: 0.85rem;
-            letter-spacing: 0.2em;
+            max-width: 320px;
+            height: 26px;
+            margin: 18px auto 26px;
         }
 
-        /* ===== 牌匾式入口 ===== */
+        /* ===== 圆角牌匾入口 ===== */
         .card-grid {
             display: flex;
             flex-direction: column;
@@ -179,23 +257,25 @@
             text-decoration: none;
             color: var(--ink);
             border: 1px solid var(--line);
-            background: rgba(255, 255, 255, 0.38);
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.5);
             transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
         }
         .card-link::before {
             content: '';
             position: absolute;
-            left: 0;
-            top: 0;
-            bottom: 0;
+            left: 8px;
+            top: 14px;
+            bottom: 14px;
             width: 3px;
+            border-radius: 3px;
             background: var(--cinnabar);
             transform: scaleY(0.35);
             transition: transform 0.25s ease;
         }
         .card-link:hover {
             transform: translateX(5px);
-            background: rgba(176, 141, 79, 0.12);
+            background: rgba(176, 141, 79, 0.14);
             border-color: var(--gold);
             box-shadow: 0 8px 20px rgba(80, 55, 25, 0.1);
         }
@@ -207,11 +287,12 @@
         }
         .card-num {
             flex: none;
-            width: 34px;
-            height: 34px;
+            width: 36px;
+            height: 36px;
             display: grid;
             place-items: center;
             border: 1px solid var(--cinnabar);
+            border-radius: 11px;
             color: var(--cinnabar);
             font-family: "Kaiti SC", "STKaiti", KaiTi, serif;
             font-size: 1rem;
@@ -223,6 +304,7 @@
         .card-title {
             font-size: 1.2rem;
             letter-spacing: 0.14em;
+            font-family: "Kaiti SC", "STKaiti", KaiTi, "Songti SC", serif;
         }
         .card-desc {
             margin-top: 3px;
@@ -250,8 +332,9 @@
             position: relative;
             width: 100%;
             overflow: hidden;
-            background: rgba(255, 252, 240, 0.6);
+            background: rgba(255, 252, 240, 0.7);
             border: 1px solid var(--line);
+            border-radius: 999px;
             padding: 12px 0;
             box-shadow: inset 0 2px 12px rgba(90, 66, 35, 0.06);
             mask-image: linear-gradient(to right, transparent 0%, black 12%, black 88%, transparent 100%);
@@ -269,6 +352,7 @@
             place-items: center;
             background: var(--cinnabar);
             color: #fff9ec;
+            border-radius: 9px;
             font-family: "Kaiti SC", "STKaiti", KaiTi, serif;
             font-size: 0.9rem;
             pointer-events: none;
@@ -349,7 +433,7 @@
             100% { content: ''; }
         }
 
-        /* ===== 书签式标签 ===== */
+        /* ===== 圆角书签标签 ===== */
         .placeholder-items {
             display: flex;
             flex-wrap: wrap;
@@ -359,9 +443,10 @@
         }
         .badge {
             display: inline-block;
-            padding: 6px 16px;
+            padding: 6px 18px;
             border: 1px solid var(--line);
-            background: rgba(176, 141, 79, 0.08);
+            border-radius: 999px;
+            background: rgba(176, 141, 79, 0.1);
             font-size: 0.88rem;
             letter-spacing: 0.12em;
             color: var(--ink-soft);
@@ -370,7 +455,7 @@
             cursor: default;
         }
         .badge:hover {
-            background: rgba(163, 53, 44, 0.08);
+            background: rgba(163, 53, 44, 0.1);
             border-color: var(--cinnabar);
             color: var(--cinnabar);
         }
@@ -385,21 +470,30 @@
             line-height: 1.8;
         }
 
+        @keyframes branchIn {
+            from { opacity: 0; transform: translate(-16px, -16px) rotate(-8deg); }
+            to { opacity: 0.6; transform: translate(0, 0) rotate(0); }
+        }
+
         /* ===== 响应式 ===== */
         @media (max-width: 480px) {
             body { padding: 24px 14px; }
-            .container { padding: 32px 20px 28px; }
+            .container { padding: 32px 20px 28px; border-radius: 18px; }
+            .container::after { inset: 9px; border-radius: 12px; }
             h1 { font-size: 2.35rem; }
-            .seal { width: 30px; height: 30px; font-size: 0.72rem; }
+            .seal { width: 32px; height: 32px; font-size: 0.72rem; border-radius: 7px; }
             .subtitle { font-size: 0.92rem; }
-            .card-link { padding: 12px 14px; gap: 12px; }
+            .card-link { padding: 12px 14px; gap: 12px; border-radius: 13px; }
             .card-title { font-size: 1.05rem; }
             .card-desc { font-size: 0.72rem; }
             .scroll-bar { padding: 10px 0; }
             .scroll-text { font-size: 0.9rem; }
-            .scroll-icon { left: 8px; width: 24px; height: 24px; }
+            .scroll-icon { left: 8px; width: 24px; height: 24px; border-radius: 7px; }
             .scroll-ornament { right: 8px; font-size: 0.6rem; letter-spacing: 2px; }
             .scroll-track { padding-left: 44px; padding-right: 44px; }
+            .plum { width: 130px; height: 115px; top: -18px; left: -18px; }
+            .birds { width: 100px; height: 60px; right: 2%; }
+            .bamboo { display: none; }
         }
 
         @media (max-width: 380px) {
@@ -409,11 +503,44 @@
             .scroll-track { padding-left: 32px; padding-right: 32px; }
             .scroll-icon { display: none; }
         }
+
+        @media (prefers-reduced-motion: reduce) {
+            .container { clip-path: none; animation: none; }
+            .roller { display: none; }
+            .reveal { opacity: 1; animation: none; }
+            .plum { opacity: 0.6; animation: none; }
+        }
     </style>
 </head>
 <body>
 
     <div class="sun" aria-hidden="true"></div>
+
+    <!-- 飞鸟 -->
+    <div class="birds" aria-hidden="true">
+        <svg viewBox="0 0 150 90" xmlns="http://www.w3.org/2000/svg">
+            <g fill="none" stroke="#5a544c" stroke-width="2" stroke-linecap="round" opacity="0.8">
+                <path d="M18 30 Q 26 22 34 30 Q 42 22 50 30" />
+                <path d="M62 14 Q 68 8 74 14 Q 80 8 86 14" />
+                <path d="M92 48 Q 99 41 106 48 Q 113 41 120 48" />
+            </g>
+        </svg>
+    </div>
+
+    <!-- 竹叶 -->
+    <div class="bamboo" aria-hidden="true">
+        <svg viewBox="0 0 170 260" xmlns="http://www.w3.org/2000/svg">
+            <g fill="#3f4a45">
+                <path d="M120 260 C 110 200 118 140 96 80 C 90 62 84 46 78 30 C 92 56 104 88 110 120 C 118 164 128 212 132 260 Z" opacity="0.5" />
+                <path d="M104 118 C 80 100 58 92 34 92 C 58 84 84 88 106 104 Z" opacity="0.7" />
+                <path d="M110 150 C 134 132 152 126 170 128 C 148 118 124 124 106 138 Z" opacity="0.6" />
+                <path d="M96 84 C 76 62 60 50 40 44 C 62 42 84 52 102 72 Z" opacity="0.65" />
+                <path d="M116 186 C 92 172 68 168 46 172 C 70 160 96 164 118 176 Z" opacity="0.55" />
+            </g>
+        </svg>
+    </div>
+
+    <!-- 远山 -->
     <div class="scenery" aria-hidden="true">
         <svg viewBox="0 0 1440 420" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
             <path d="M0 420 L0 300 C90 270 140 320 230 270 C310 225 360 130 450 190 C520 235 560 300 650 260 C740 220 790 120 880 180 C960 232 1010 290 1100 250 C1200 205 1250 140 1340 190 C1390 218 1420 250 1440 260 L1440 420 Z" fill="#6d6456" opacity="0.16"/>
@@ -422,70 +549,103 @@
         </svg>
     </div>
 
-    <div class="container">
-        <div class="kicker">山 高 水 长 · 幸 会 于 此</div>
-        <h1>我的主页<span class="seal">墨<br />客</span></h1>
-        <div class="subtitle">
-            一卷诗书，半盏清茶<br />
-            这里收录了我的创意作品，欢迎漫游
-        </div>
-        <div class="divider"><span>✦</span></div>
+    <div class="scroll-stage">
+        <div class="roller roller-left" aria-hidden="true"></div>
+        <div class="roller roller-right" aria-hidden="true"></div>
 
-        <!-- 主要功能入口 -->
-        <div class="card-grid">
-            <a href="/game/" class="card-link">
-                <span class="card-num">壹</span>
-                <span class="card-body">
-                    <span class="card-title">游戏中心</span>
-                    <span class="card-desc">弈 · 方寸之间见天地</span>
-                </span>
-                <span class="card-arrow">›</span>
-            </a>
-            <a href="/countdown/" class="card-link">
-                <span class="card-num">贰</span>
-                <span class="card-body">
-                    <span class="card-title">暑假倒计时</span>
-                    <span class="card-desc">时 · 光阴有数当珍惜</span>
-                </span>
-                <span class="card-arrow">›</span>
-            </a>
-            <a href="https://leaves-chat.app.workbuddy.host/?sharecode=K7OQXVWSOX" target="_blank" class="card-link">
-                <span class="card-num">叁</span>
-                <span class="card-body">
-                    <span class="card-title">聊天室</span>
-                    <span class="card-desc">语 · 以文会友，不见不散</span>
-                </span>
-                <span class="card-arrow">›</span>
-            </a>
+        <!-- 梅枝题画 -->
+        <div class="plum" aria-hidden="true">
+            <svg viewBox="0 0 190 170" xmlns="http://www.w3.org/2000/svg">
+                <g fill="none" stroke="#463d34" stroke-linecap="round">
+                    <path d="M-10 18 C 30 34 62 26 96 52 C 126 74 140 104 168 132" stroke-width="5" />
+                    <path d="M62 30 C 82 16 106 12 128 22" stroke-width="3" />
+                    <path d="M104 62 C 122 50 142 46 160 54" stroke-width="2.5" />
+                    <path d="M140 104 C 152 90 166 84 182 86" stroke-width="2" />
+                </g>
+                <g fill="#b0473f" opacity="0.85">
+                    <circle cx="80" cy="24" r="5" /><circle cx="86" cy="19" r="4" /><circle cx="92" cy="23" r="4.5" /><circle cx="87" cy="30" r="4" /><circle cx="78" cy="31" r="3.5" />
+                    <circle cx="126" cy="48" r="4.5" /><circle cx="131" cy="43" r="4" /><circle cx="137" cy="47" r="4" /><circle cx="132" cy="54" r="3.5" /><circle cx="124" cy="54" r="3.5" />
+                    <circle cx="150" cy="80" r="4.5" /><circle cx="155" cy="75" r="4" /><circle cx="161" cy="79" r="4" /><circle cx="156" cy="86" r="3.5" /><circle cx="148" cy="86" r="3.5" />
+                    <circle cx="170" cy="122" r="4" /><circle cx="175" cy="118" r="3.5" /><circle cx="180" cy="122" r="3.5" /><circle cx="175" cy="128" r="3" /><circle cx="168" cy="127" r="3" />
+                </g>
+                <g fill="#e8b74e" opacity="0.9">
+                    <circle cx="85" cy="25" r="1.6" /><circle cx="132" cy="49" r="1.5" /><circle cx="156" cy="81" r="1.5" /><circle cx="175" cy="123" r="1.4" />
+                </g>
+            </svg>
         </div>
 
-        <!-- 诗句卷轴 -->
-        <div class="scroll-section">
-            <div class="scroll-label">诗 句 拾 遗</div>
-            <div class="scroll-bar" id="scrollBar">
-                <div class="scroll-icon">诗</div>
-                <div class="scroll-track" id="scrollTrack">
-                    <span class="scroll-text loading" id="scrollText">
-                        <span class="loading-dots">正在展卷</span>
+        <div class="container">
+            <div class="kicker reveal">山 高 水 长 · 幸 会 于 此</div>
+            <h1 class="reveal">我的主页<span class="seal">墨<br />客</span></h1>
+            <div class="subtitle reveal">
+                一卷诗书，半盏清茶<br />
+                这里收录了我的创意作品，欢迎漫游
+            </div>
+
+            <!-- 毛笔笔触分隔 -->
+            <div class="divider reveal" aria-hidden="true">
+                <svg viewBox="0 0 320 26" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M6 17 C 55 7, 105 21, 160 12 C 215 5, 266 20, 314 9" fill="none" stroke="#2c2a26" stroke-width="7" stroke-linecap="round" opacity="0.78" />
+                    <path d="M20 19 C 80 13, 140 22, 200 15 C 250 10, 285 17, 306 13" fill="none" stroke="#6d6456" stroke-width="2" stroke-linecap="round" opacity="0.35" />
+                </svg>
+            </div>
+
+            <!-- 主要功能入口 -->
+            <div class="card-grid reveal">
+                <a href="/game/" class="card-link">
+                    <span class="card-num">壹</span>
+                    <span class="card-body">
+                        <span class="card-title">游戏中心</span>
+                        <span class="card-desc">弈 · 方寸之间见天地</span>
                     </span>
-                </div>
-                <div class="scroll-ornament">
-                    <span>✧</span>
-                    <span>✧</span>
-                    <span>✧</span>
+                    <span class="card-arrow">›</span>
+                </a>
+                <a href="/countdown/" class="card-link">
+                    <span class="card-num">贰</span>
+                    <span class="card-body">
+                        <span class="card-title">暑假倒计时</span>
+                        <span class="card-desc">时 · 光阴有数当珍惜</span>
+                    </span>
+                    <span class="card-arrow">›</span>
+                </a>
+                <a href="https://leaves-chat.app.workbuddy.host/?sharecode=K7OQXVWSOX" target="_blank" class="card-link">
+                    <span class="card-num">叁</span>
+                    <span class="card-body">
+                        <span class="card-title">聊天室</span>
+                        <span class="card-desc">语 · 以文会友，不见不散</span>
+                    </span>
+                    <span class="card-arrow">›</span>
+                </a>
+            </div>
+
+            <!-- 诗句卷轴 -->
+            <div class="scroll-section reveal">
+                <div class="scroll-label">诗 句 拾 遗</div>
+                <div class="scroll-bar" id="scrollBar">
+                    <div class="scroll-icon">诗</div>
+                    <div class="scroll-track" id="scrollTrack">
+                        <span class="scroll-text loading" id="scrollText">
+                            <span class="loading-dots">正在展卷</span>
+                        </span>
+                    </div>
+                    <div class="scroll-ornament">
+                        <span>✧</span>
+                        <span>✧</span>
+                        <span>✧</span>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- 书签标签 -->
-        <div class="placeholder-items">
-            <span class="badge">设计</span>
-            <a href="./Blog/index.html" class="badge">博客</a>
-            <a href="./OIer/index.html" class="badge">其他</a>
-        </div>
+            <!-- 书签标签 -->
+            <div class="placeholder-items reveal">
+                <span class="badge">设计</span>
+                <a href="./Blog/index.html" class="badge">博客</a>
+                <a href="./OIer/index.html" class="badge">其他</a>
+            </div>
 
-        <div class="extra-text">
-            点击牌匾即可启程 · 聊天室需 WebSocket 服务支持
+            <div class="extra-text reveal">
+                点击牌匾即可启程 · 聊天室需 WebSocket 服务支持
+            </div>
         </div>
     </div>
 
@@ -493,16 +653,13 @@
         (function() {
             'use strict';
 
-            // ===== 配置 =====
             const DATA_URL = 'https://leaves-gzs.github.io/poetry/poetry.txt';
-            const SWITCH_INTERVAL = 10000; // 每 10 秒切换一条
-            const SCROLL_DURATION = 10; // 滚动动画时长（秒），与 CSS 保持一致
+            const SWITCH_INTERVAL = 10000;
+            const SCROLL_DURATION = 10;
 
-            // ===== DOM 引用 =====
             const scrollText = document.getElementById('scrollText');
             const scrollTrack = document.getElementById('scrollTrack');
 
-            // ===== 状态 =====
             let poetryData = [];
             let currentIndex = 0;
             let timerId = null;
